@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jamir Rita - Barbearia Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .glass {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .btn-gold {
+            background-color: #eab308;
+            color: #020617;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .btn-gold:hover { transform: scale(1.02); opacity: 0.9; }
+        input, select {
+            background: #1e293b !important;
+            border: 1px solid #334155 !important;
+            color: white !important;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        </div>
+
+    <script>
+        // CONFIGURAÇÕES
+        const WHATSAPP_NUMBER = "351965073735"; 
+
+        const BARBERS = [
+            { id: "b1", name: "Jamir Rita" },
+            { id: "b2", name: "Léo Fade" },
+            { id: "b3", name: "Carlos Navalha" }
+        ];
+
+        const SERVICES = [
+            { id: "s1", name: "Corte Moderno", price: 10 },
+            { id: "s2", name: "Barba Premium", price: 7 },
+            { id: "s3", name: "Combo Gold (Cabelo + Barba)", price: 15 },
+            { id: "s4", name: "Corte Infantil", price: 10 },
+            { id: "s5", name: "Sobrancelha", price: 5 }
+        ];
+
+        // ESTADO DO APLICATIVO
+        let state = {
+            clientName: localStorage.getItem('jr_nome') || "",
+            clientPhone: localStorage.getItem('jr_fone') || "",
+            serviceId: null,
+            barberId: null,
+            date: "",
+            time: ""
+        };
+
+        function render() {
+            const app = document.getElementById("app");
+            
+            // Se não tiver nome ou telefone, mostra tela de entrada
+            if (!state.clientName || !state.clientPhone) {
+                app.innerHTML = renderLogin();
+            } else {
+                app.innerHTML = renderBooking();
+            }
+        }
+
+        // TELA DE ENTRADA (NOME E NÚMERO)
+        function renderLogin() {
+            return `
+                <div class="h-screen flex items-center justify-center p-6">
+                    <div class="w-full max-w-sm space-y-6 text-center glass p-8 rounded-3xl">
+                        <h2 class="text-4xl font-serif italic text-white">Jamir<span class="text-yellow-500">Rita</span></h2>
+                        <p class="text-sm text-slate-400">Insira os seus dados para entrar</p>
+                        
+                        <div class="space-y-4 text-left">
+                            <input id="loginName" type="text" class="w-full p-4 rounded-xl" placeholder="Nome Completo">
+                            <input id="loginPhone" type="tel" class="w-full p-4 rounded-xl" placeholder="Telemóvel (9xx xxx xxx)">
+                        </div>
+
+                        <button onclick="saveLogin()" class="w-full btn-gold py-4 rounded-xl">Entrar no Site</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveLogin() {
+            const nome = document.getElementById("loginName").value.trim();
+            const fone = document.getElementById("loginPhone").value.trim();
+
+            if (nome && fone) {
+                state.clientName = nome;
+                state.clientPhone = fone;
+                localStorage.setItem('jr_nome', nome);
+                localStorage.setItem('jr_fone', fone);
+                render();
+            } else {
+                alert("Por favor, preencha o seu nome e telemóvel!");
+            }
+        }
+
+        // TELA DE AGENDAMENTO
+        function renderBooking() {
+            const selectedService = SERVICES.find(s => s.id === state.serviceId);
+
+            return `
+                <div class="min-h-screen pb-10">
+                    <header class="p-4 flex justify-between items-center glass sticky top-0 z-50">
+                        <h1 class="text-xl font-bold italic">Jamir<span class="text-yellow-500">Rita</span></h1>
+                        <div class="text-right">
+                            <p class="text-[10px] text-slate-500 uppercase">Olá,</p>
+                            <p class="text-xs font-bold text-yellow-500">${state.clientName}</p>
+                        </div>
+                    </header>
+
+                    <main class="p-6 max-w-lg mx-auto space-y-8">
+                        
+                        <div class="space-y-3">
+                            <p class="text-xs text-slate-500 uppercase font-bold tracking-widest">1. Escolha o Serviço</p>
+                            <div class="grid gap-2">
+                                ${SERVICES.map(s => `
+                                    <button onclick="state.serviceId='${s.id}'; render()" class="w-full glass p-4 rounded-xl text-left border-2 ${state.serviceId === s.id ? 'border-yellow-500 bg-yellow-500/10' : 'border-transparent'}">
+                                        <div class="flex justify-between items-center">
+                                            <span>${s.name}</span>
+                                            <span class="font-bold text-yellow-500">${s.price}€</span>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        ${state.serviceId ? `
+                        <div class="space-y-3">
+                            <p class="text-xs text-slate-500 uppercase font-bold tracking-widest">2. Escolha o Barbeiro</p>
+                            <div class="grid grid-cols-1 gap-2">
+                                ${BARBERS.map(b => `
+                                    <button onclick="state.barberId='${b.id}'; render()" class="w-full glass p-4 rounded-xl text-left border-2 ${state.barberId === b.id ? 'border-yellow-500 bg-yellow-500/10' : 'border-transparent'}">
+                                        ${b.name}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        ${state.barberId ? `
+                        <div class="space-y-4">
+                            <p class="text-xs text-slate-500 uppercase font-bold tracking-widest">3. Data e Hora</p>
+                            <input type="date" onchange="state.date=this.value" class="w-full p-4 rounded-xl">
+                            <select onchange="state.time=this.value" class="w-full p-4 rounded-xl">
+                                <option value="">Escolha um horário</option>
+                                <option>09:00</option><option>10:00</option><option>14:00</option><option>15:00</option><option>18:00</option>
+                            </select>
+
+                            <div class="bg-slate-900 p-6 rounded-2xl text-center border border-yellow-500/20 mt-4">
+                                <p class="text-xs text-slate-500 uppercase">Total a pagar</p>
+                                <p class="text-4xl font-black text-yellow-500">${selectedService.price}€</p>
+                            </div>
+
+                            <button onclick="finalizar()" class="w-full btn-gold py-5 rounded-2xl text-lg mt-4 shadow-xl">Confirmar via WhatsApp</button>
+                            
+                            <button onclick="localStorage.clear(); location.reload();" class="w-full text-slate-500 text-xs mt-4">Sair / Mudar Nome</button>
+                        </div>
+                        ` : ''}
+
+                    </main>
+                </div>
+            `;
+        }
+
+        function finalizar() {
+            if (!state.date || !state.time) return alert("Por favor, escolha a data e a hora!");
+
+            const serv = SERVICES.find(s => s.id === state.serviceId);
+            const barb = BARBERS.find(b => b.id === state.barberId);
+
+            const texto = `*NOVO AGENDAMENTO*\n\n` +
+                          ` *Cliente:* ${state.clientName}\n` +
+                          ` *Contacto:* ${state.clientPhone}\n` +
+                          ` *Serviço:* ${serv.name}\n` +
+                          ` *Barbeiro:* ${barb.name}\n` +
+                          ` *Data:* ${state.date}\n` +
+                          ` *Hora:* ${state.time}\n` +
+                          ` *Valor:* ${serv.price}€`;
+
+            window.open(`https://wa.me/${965073756}?text=${encodeURIComponent(texto)}`, '_blank');
+        }
+
+        render();
+    </script>
+</body>
+</html>
